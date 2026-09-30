@@ -1,6 +1,7 @@
 {
+  "extends": "aegir/src/config/tsconfig.aegir.json",
   "compilerOptions": {
-    "allowJs": false,
+    "allowImportingTsExtensions": true,
     "declaration": true,
     "esModuleInterop": true,
     "incremental": true,
@@ -13,25 +14,19 @@
     "noImplicitReturns": true,
     "noUnusedLocals": false,
     "noUnusedParameters": false,
-    "paths": {
-      "@/*": ["./src/*"]
-    },
     "outDir": "./dist",
+    "rewriteRelativeImportExtensions": true,
     "sourceMap": true,
     "strict": true,
     "strictPropertyInitialization": false,
     "strictNullChecks": false,
     "target": "esnext",
     "useUnknownInCatchVariables": false,
+    "verbatimModuleSyntax": true,
 
     "skipLibCheck": true,
     "experimentalDecorators": true,
-    "types": ["mocha"],
-
-    "plugins": [
-      { "transform": "typescript-transform-paths" },
-      { "transform": "typescript-transform-paths", "afterDeclarations": true }
-    ]
+    "types": ["mocha"]
   },
   "include": ["src", "test"]
 }

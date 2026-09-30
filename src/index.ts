@@ -1,7 +1,7 @@
-export { default as Feed, FeedDatabaseType, FeedApi } from "@/feed.js";
+export { default as Feed, type FeedDatabaseType, FeedApi } from './feed.ts'
 
-export { registerFeed } from "@/utils.js";
+export { registerFeed } from './utils.ts'
 
-export { DBElements } from "@/types.js";
+export type { DBElements } from './types.ts'
 
-export { version } from "@/version.js";
+export { version } from './version.ts'

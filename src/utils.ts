@@ -1,5 +1,4 @@
-import { useDatabaseType } from "@orbitdb/core";
+import { useDatabaseType } from '@orbitdb/core'
+import Feed from './feed.ts'
 
-import Feed from "@/feed.js";
-
-export const registerFeed = () => useDatabaseType(Feed);
+export const registerFeed = () => useDatabaseType(Feed)

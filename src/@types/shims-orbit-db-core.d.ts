@@ -1,1 +1,1 @@
-export * from "@orbitdb/core-types";
+export * from '@orbitdb/core-types'
