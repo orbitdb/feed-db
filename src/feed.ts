@@ -1,5 +1,5 @@
-import { Database } from '@orbitdb/core'
-import type { ServiceMap } from '@libp2p/interface'
+import { Database } from "@orbitdb/core";
+import type { ServiceMap } from "@libp2p/interface";
 import type {
   AccessController,
   Identity,
@@ -8,17 +8,49 @@ import type {
   MetaData,
   Log,
   LogEntry,
-  InternalDatabase
-} from '@orbitdb/core'
-import type { HeliaWithLibp2p } from '@helia/libp2p'
+  InternalDatabase,
+} from "@orbitdb/core";
+import type { HeliaWithLibp2p } from "@helia/libp2p";
 
-const type = 'feed' as const
+const type = "feed" as const;
 
-export type FeedDatabaseType = Awaited<ReturnType<ReturnType<typeof Feed>>>
+export type FeedDatabaseType = Awaited<ReturnType<ReturnType<typeof Feed>>>;
 
 const Feed =
   () =>
-    async <T extends ServiceMap = ServiceMap>({
+  async <T extends ServiceMap = ServiceMap>({
+    ipfs,
+    identity,
+    address,
+    name,
+    access,
+    directory,
+    meta,
+    headsStorage,
+    entryStorage,
+    indexStorage,
+    referencesCount,
+    syncAutomatically,
+    onUpdate,
+    signal,
+  }: {
+    ipfs: HeliaWithLibp2p<T>;
+    identity?: Identity;
+    address: string;
+    name?: string;
+    access?: AccessController;
+    directory?: string;
+    meta?: MetaData;
+    headsStorage?: Storage;
+    entryStorage?: Storage;
+    indexStorage?: Storage;
+    referencesCount?: number;
+    syncAutomatically?: boolean;
+    onUpdate?(log: Log, entry: LogEntry): void;
+    signal?: AbortSignal;
+  }) => {
+    const database = await Database({
+      // @ts-ignore
       ipfs,
       identity,
       address,
@@ -32,65 +64,34 @@ const Feed =
       referencesCount,
       syncAutomatically,
       onUpdate,
-      signal
-    }: {
-      ipfs: HeliaWithLibp2p<T>;
-      identity?: Identity;
-      address: string;
-      name?: string;
-      access?: AccessController;
-      directory?: string;
-      meta?: MetaData;
-      headsStorage?: Storage;
-      entryStorage?: Storage;
-      indexStorage?: Storage;
-      referencesCount?: number;
-      syncAutomatically?: boolean;
-      onUpdate?(log: Log, entry: LogEntry): void;
-      signal?: AbortSignal;
-    }) => {
-      const database = await Database({
-        ipfs,
-        identity,
-        address,
-        name,
-        access,
-        directory,
-        meta,
-        headsStorage,
-        entryStorage,
-        indexStorage,
-        referencesCount,
-        syncAutomatically,
-        onUpdate,
-        signal
-      })
+      signal,
+    });
 
-      const { add, remove, iterator, all } = FeedApi({ database })
+    const { add, remove, iterator, all } = FeedApi({ database });
 
-      return {
-        ...database,
-        type,
-        add,
-        remove,
-        iterator,
-        all
-      }
-    }
+    return {
+      ...database,
+      type,
+      add,
+      remove,
+      iterator,
+      all,
+    };
+  };
 
-Feed.type = type
+Feed.type = type;
 
 export const FeedApi = ({ database }: { database: InternalDatabase }) => {
   const add = async (value: DagCborEncodable): Promise<string> => {
-    return database.addOperation({ op: 'ADD', key: null, value })
-  }
+    return database.addOperation({ op: "ADD", key: null, value });
+  };
 
   const remove = async (hash: string): Promise<string> => {
-    return database.addOperation({ op: 'DEL', key: null, value: hash })
-  }
+    return database.addOperation({ op: "DEL", key: null, value: hash });
+  };
 
-  const iterator = async function * ({
-    amount
+  const iterator = async function* ({
+    amount,
   }: { amount?: number } = {}): AsyncGenerator<
     {
       value: unknown;
@@ -99,25 +100,25 @@ export const FeedApi = ({ database }: { database: InternalDatabase }) => {
     void,
     unknown
   > {
-    const vals: { [val: string]: boolean } = {}
-    let count = 0
+    const vals: { [val: string]: boolean } = {};
+    let count = 0;
     for await (const entry of database.log.traverse()) {
-      const { op, value } = entry.payload
-      const { hash } = entry
+      const { op, value } = entry.payload;
+      const { hash } = entry;
 
-      if (op === 'ADD' && !vals[hash]) {
-        count++
-        const hash = entry.hash
-        vals[hash] = true
-        yield { value, hash }
-      } else if (op === 'DEL' && !vals[value as string]) {
-        vals[value as string] = true
+      if (op === "ADD" && !vals[hash]) {
+        count++;
+        const hash = entry.hash;
+        vals[hash] = true;
+        yield { value, hash };
+      } else if (op === "DEL" && !vals[value as string]) {
+        vals[value as string] = true;
       }
       if (amount !== undefined && count >= amount) {
-        break
+        break;
       }
     }
-  }
+  };
 
   const all = async (): Promise<
     {
@@ -125,20 +126,20 @@ export const FeedApi = ({ database }: { database: InternalDatabase }) => {
       hash: string;
     }[]
   > => {
-    const values = []
+    const values = [];
     for await (const entry of iterator()) {
-      values.unshift(entry)
+      values.unshift(entry);
     }
-    return values
-  }
+    return values;
+  };
   return {
     add,
     remove,
     iterator,
-    all
-  }
-}
+    all,
+  };
+};
 
-FeedApi.type = type
+FeedApi.type = type;
 
-export default Feed
+export default Feed;
